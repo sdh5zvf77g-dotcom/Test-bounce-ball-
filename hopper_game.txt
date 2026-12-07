@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hopper Game</title>
+<style>
+    body { margin: 0; overflow: hidden; background: #87CEEB; font-family: sans-serif; }
+    canvas { display: block; }
+    #instructions {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        color: white;
+        background: rgba(0,0,0,0.5);
+        padding: 10px;
+        border-radius: 5px;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+<div id="instructions">Use Arrow Keys to Move</div>
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player = { x: canvas.width / 2, y: canvas.height - 50, size: 30, dy: 0, dx: 0 };
+const gravity = 0.5;
+const jumpStrength = -10;
+const friction = 0.8;
+const keys = {};
+
+window.addEventListener('keydown', (e) => keys[e.key] = true);
+window.addEventListener('keyup', (e) => keys[e.key] = false);
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    player.y = canvas.height - 50;
+});
+
+function update() {
+    if (keys['ArrowLeft']) player.dx = -5;
+    if (keys['ArrowRight']) player.dx = 5;
+    if (keys['ArrowUp'] && player.y >= canvas.height - 50) player.dy = jumpStrength;
+
+    player.dy += gravity;
+    player.x += player.dx;
+    player.y += player.dy;
+    player.dx *= friction;
+
+    // Ground collision
+    if (player.y > canvas.height - 50) {
+        player.y = canvas.height - 50;
+        player.dy = 0;
+    }
+
+    // Wall collision
+    if (player.x < 0) player.x = 0;
+    if (player.x > canvas.width - player.size) player.x = canvas.width - player.size;
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw Ground
+    ctx.fillStyle = '#228B22';
+    ctx.fillRect(0, canvas.height - 50, canvas.width, 50);
+
+    // Draw Player
+    ctx.fillStyle = '#FF4500';
+    ctx.beginPath();
+    ctx.arc(player.x + player.size/2, player.y + player.size/2, player.size/2, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
